@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LinkedIn Post Agent{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/css/custom.css">
+</head>
+<body class="h-full">
+    <div class="min-h-full">
+        <!-- Navigation -->
+        <nav class="bg-white shadow-sm border-b border-gray-200">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="flex h-16 justify-between">
+                    <div class="flex">
+                        <div class="flex flex-shrink-0 items-center">
+                            <span class="text-xl font-bold text-blue-600">LinkedIn Post Agent</span>
+                        </div>
+                        <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                            <a href="/" class="inline-flex items-center border-b-2 {% if active_page == 'dashboard' %}border-blue-500 text-gray-900{% else %}border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700{% endif %} px-1 pt-1 text-sm font-medium">
+                                Dashboard
+                            </a>
+                            <a href="/posts/new" class="inline-flex items-center border-b-2 {% if active_page == 'new_post' %}border-blue-500 text-gray-900{% else %}border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700{% endif %} px-1 pt-1 text-sm font-medium">
+                                New Post
+                            </a>
+                            <a href="/history" class="inline-flex items-center border-b-2 {% if active_page == 'history' %}border-blue-500 text-gray-900{% else %}border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700{% endif %} px-1 pt-1 text-sm font-medium">
+                                History
+                            </a>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        {% if account %}
+                        <span class="text-sm text-gray-500 mr-4">{{ account.display_name }}</span>
+                        <a href="/auth/logout" class="text-sm text-red-600 hover:text-red-800">Logout</a>
+                        {% else %}
+                        <a href="/auth/login" class="rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500">
+                            Connect LinkedIn
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Flash messages -->
+        {% if flash_message %}
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-4">
+            <div class="rounded-md bg-{{ flash_type|default('blue') }}-50 p-4">
+                <p class="text-sm text-{{ flash_type|default('blue') }}-700">{{ flash_message }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Main content -->
+        <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

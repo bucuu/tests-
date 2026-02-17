@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Connect LinkedIn - LinkedIn Post Agent{% endblock %}
+
+{% block content %}
+<div class="flex min-h-[60vh] items-center justify-center">
+    <div class="text-center">
+        <h1 class="text-3xl font-bold text-gray-900 mb-4">LinkedIn Post Agent</h1>
+        <p class="text-lg text-gray-600 mb-2">AI-powered LinkedIn post creation with human-in-the-loop approval.</p>
+        <p class="text-sm text-gray-500 mb-8">Nothing gets posted without your explicit approval.</p>
+        <a href="/auth/login"
+           class="rounded-md bg-blue-600 px-6 py-3 text-lg font-semibold text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+            Connect Your LinkedIn Account
+        </a>
+        <div class="mt-8 text-left max-w-md mx-auto">
+            <h3 class="text-sm font-semibold text-gray-900 mb-3">How it works:</h3>
+            <ol class="text-sm text-gray-600 space-y-2">
+                <li class="flex items-start">
+                    <span class="font-bold text-blue-600 mr-2">1.</span>
+                    Connect your LinkedIn account via OAuth
+                </li>
+                <li class="flex items-start">
+                    <span class="font-bold text-blue-600 mr-2">2.</span>
+                    Create posts manually or let AI generate drafts
+                </li>
+                <li class="flex items-start">
+                    <span class="font-bold text-blue-600 mr-2">3.</span>
+                    Review, edit, and approve your posts
+                </li>
+                <li class="flex items-start">
+                    <span class="font-bold text-blue-600 mr-2">4.</span>
+                    Schedule at peak times for maximum engagement
+                </li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}

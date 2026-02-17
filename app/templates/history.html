@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Post History - LinkedIn Post Agent{% endblock %}
+
+{% block content %}
+<div>
+    <h1 class="text-2xl font-bold text-gray-900 mb-2">Post History</h1>
+    <p class="text-sm text-gray-500 mb-8">Posts that have been published or failed.</p>
+
+    <div class="space-y-4">
+        {% for post in posts %}
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div class="flex items-start justify-between">
+                <div class="flex-1">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
+                            {% if post.status.value == 'posted' %}bg-emerald-100 text-emerald-800
+                            {% elif post.status.value == 'failed' %}bg-red-100 text-red-800
+                            {% endif %}">
+                            {{ post.status.value|upper }}
+                        </span>
+                        <span class="text-xs text-gray-400">
+                            {% if post.posted_at %}
+                            Posted: {{ post.posted_at.strftime('%b %d, %Y %H:%M UTC') }}
+                            {% else %}
+                            Created: {{ post.created_at.strftime('%b %d, %Y %H:%M') if post.created_at else 'N/A' }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <p class="text-sm text-gray-700 whitespace-pre-line">{{ post.content[:500] }}{% if post.content|length > 500 %}...{% endif %}</p>
+                    {% if post.linkedin_post_urn %}
+                    <p class="mt-2 text-xs text-gray-400 font-mono">URN: {{ post.linkedin_post_urn }}</p>
+                    {% endif %}
+                </div>
+                <a href="/posts/{{ post.id }}" class="ml-4 text-sm text-blue-600 hover:text-blue-800 font-medium">
+                    Details
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-12">
+            <p class="text-gray-500">No posted history yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

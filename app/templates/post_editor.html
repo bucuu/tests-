@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{% if post %}Edit Post{% else %}New Post{% endif %} - LinkedIn Post Agent{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">
+        {% if post %}Edit Post{% else %}Create New Post{% endif %}
+    </h1>
+
+    <!-- AI Generation Section -->
+    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 mb-6 border border-blue-200">
+        <h2 class="text-lg font-semibold text-gray-900 mb-3">Generate with AI</h2>
+        <p class="text-sm text-gray-600 mb-4">Let AI create a draft for you. You can edit it before approving.</p>
+        <div class="space-y-3">
+            <div>
+                <label for="ai-prompt" class="block text-sm font-medium text-gray-700">Topic / Prompt</label>
+                <textarea id="ai-prompt" rows="2" placeholder="e.g., The importance of continuous learning in tech..."
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-3 border"></textarea>
+            </div>
+            <div class="flex space-x-4">
+                <div>
+                    <label for="ai-tone" class="block text-sm font-medium text-gray-700">Tone</label>
+                    <select id="ai-tone" class="mt-1 block rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border">
+                        <option value="professional">Professional</option>
+                        <option value="casual">Casual</option>
+                        <option value="thought-leadership">Thought Leadership</option>
+                        <option value="storytelling">Storytelling</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="ai-length" class="block text-sm font-medium text-gray-700">Length</label>
+                    <select id="ai-length" class="mt-1 block rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border">
+                        <option value="short">Short (~100 words)</option>
+                        <option value="medium" selected>Medium (~200 words)</option>
+                        <option value="long">Long (~300 words)</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="generateWithAI()" id="generate-btn"
+                class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                Generate Draft
+            </button>
+            <div id="ai-loading" class="hidden text-sm text-indigo-600">
+                Generating your post draft...
+            </div>
+        </div>
+    </div>
+
+    <!-- Post Content Form -->
+    <form id="post-form" class="space-y-6">
+        <input type="hidden" id="account-id" value="{{ account.id if account else '' }}">
+        <input type="hidden" id="post-id" value="{{ post.id if post else '' }}">
+
+        <div>
+            <label for="post-content" class="block text-sm font-medium text-gray-700">Post Content</label>
+            <textarea id="post-content" rows="10" placeholder="Write your LinkedIn post here..."
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-3 border font-mono">{{ post.content if post else '' }}</textarea>
+            <p class="mt-1 text-xs text-gray-400"><span id="char-count">0</span> / 3000 characters</p>
+        </div>
+
+        <div>
+            <label for="visibility" class="block text-sm font-medium text-gray-700">Visibility</label>
+            <select id="visibility" class="mt-1 block rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border">
+                <option value="PUBLIC" {% if post and post.visibility == 'PUBLIC' %}selected{% endif %}>Public</option>
+                <option value="CONNECTIONS" {% if post and post.visibility == 'CONNECTIONS' %}selected{% endif %}>Connections Only</option>
+            </select>
+        </div>
+
+        <!-- LinkedIn Preview -->
+        <div class="border border-gray-200 rounded-lg p-4 bg-white">
+            <h3 class="text-sm font-semibold text-gray-700 mb-3">LinkedIn Preview</h3>
+            <div class="flex items-start space-x-3">
+                <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+                    {{ (account.display_name[:1] if account and account.display_name else 'U')|upper }}
+                </div>
+                <div class="flex-1">
+                    <p class="font-semibold text-sm text-gray-900">{{ account.display_name if account else 'Your Name' }}</p>
+                    <p class="text-xs text-gray-500">Just now</p>
+                    <div id="preview-content" class="mt-3 text-sm text-gray-700 whitespace-pre-line">
+                        {{ post.content if post else 'Your post preview will appear here...' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex space-x-4">
+            <button type="button" onclick="saveDraft()" class="rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+                Save as Draft
+            </button>
+            <button type="button" onclick="saveAndApprove()" class="rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500">
+                Save & Approve
+            </button>
+        </div>
+        <p class="text-xs text-gray-400">Drafts require your explicit approval before they can be posted or scheduled.</p>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/editor.js"></script>
+{% endblock %}

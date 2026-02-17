@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - LinkedIn Post Agent{% endblock %}
+
+{% block content %}
+<div class="sm:flex sm:items-center sm:justify-between mb-8">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
+        <p class="mt-1 text-sm text-gray-500">Manage your LinkedIn post drafts and scheduled posts.</p>
+    </div>
+    <div class="mt-4 sm:mt-0">
+        <a href="/posts/new" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500">
+            + New Post
+        </a>
+    </div>
+</div>
+
+<!-- Status filter tabs -->
+<div class="border-b border-gray-200 mb-6">
+    <nav class="-mb-px flex space-x-8" id="status-tabs">
+        <button data-status="all" class="status-tab border-blue-500 text-blue-600 whitespace-nowrap border-b-2 py-2 px-1 text-sm font-medium">
+            All
+        </button>
+        <button data-status="draft" class="status-tab border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-2 px-1 text-sm font-medium">
+            Drafts
+        </button>
+        <button data-status="approved" class="status-tab border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-2 px-1 text-sm font-medium">
+            Approved
+        </button>
+        <button data-status="scheduled" class="status-tab border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-2 px-1 text-sm font-medium">
+            Scheduled
+        </button>
+    </nav>
+</div>
+
+<!-- Posts list -->
+<div id="posts-list" class="space-y-4">
+    {% for post in posts %}
+    <div class="post-card bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow"
+         data-status="{{ post.status.value }}">
+        <div class="flex items-start justify-between">
+            <div class="flex-1">
+                <!-- Status badge -->
+                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
+                    {% if post.status.value == 'draft' %}bg-yellow-100 text-yellow-800
+                    {% elif post.status.value == 'approved' %}bg-green-100 text-green-800
+                    {% elif post.status.value == 'scheduled' %}bg-blue-100 text-blue-800
+                    {% elif post.status.value == 'posted' %}bg-emerald-100 text-emerald-800
+                    {% elif post.status.value == 'rejected' %}bg-red-100 text-red-800
+                    {% elif post.status.value == 'failed' %}bg-red-100 text-red-800
+                    {% endif %}">
+                    {{ post.status.value|upper }}
+                </span>
+                <span class="ml-2 text-xs text-gray-400">
+                    {% if post.source.value == 'ai_generated' %}AI Generated{% else %}Manual{% endif %}
+                </span>
+                {% if post.scheduled_at %}
+                <span class="ml-2 text-xs text-blue-600">
+                    Scheduled: {{ post.scheduled_at.strftime('%b %d, %H:%M UTC') }}
+                </span>
+                {% endif %}
+
+                <!-- Post preview -->
+                <p class="mt-3 text-sm text-gray-700 line-clamp-3 whitespace-pre-line">{{ post.content[:300] }}{% if post.content|length > 300 %}...{% endif %}</p>
+
+                <!-- Meta -->
+                <p class="mt-2 text-xs text-gray-400">
+                    Created: {{ post.created_at.strftime('%b %d, %Y %H:%M') if post.created_at else 'N/A' }}
+                </p>
+            </div>
+
+            <!-- Actions -->
+            <div class="ml-4 flex flex-col space-y-2">
+                <a href="/posts/{{ post.id }}" class="text-sm text-blue-600 hover:text-blue-800 font-medium">
+                    View
+                </a>
+                {% if post.status.value == 'draft' %}
+                <button onclick="approvePost({{ post.id }})" class="text-sm text-green-600 hover:text-green-800 font-medium">
+                    Approve
+                </button>
+                <button onclick="rejectPost({{ post.id }})" class="text-sm text-red-600 hover:text-red-800 font-medium">
+                    Reject
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-12">
+        <p class="text-gray-500">No posts yet. Create your first post!</p>
+        <a href="/posts/new" class="mt-4 inline-block text-blue-600 hover:text-blue-800 font-medium">
+            + Create New Post
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}
